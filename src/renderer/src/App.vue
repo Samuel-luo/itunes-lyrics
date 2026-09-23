@@ -9,12 +9,20 @@
       type="button"
       class="toolbar-trigger lyrics-switch-trigger"
       title="歌词列表"
-      :disabled="!lyricses.length"
+      :disabled="!currentMusic"
       @click="toggleLyricsSwitchOpen"
     >
       <span class="toolbar-icon" />
     </button>
     <div v-show="lyricsSwitchOpen" class="lyrics-switch-popover">
+      <button
+        type="button"
+        class="lyrics-switch-option lyrics-switch-refresh"
+        :disabled="lyricsLoading || !currentMusic"
+        @click="refreshLyrics"
+      >
+        {{ lyricsLoading ? '刷新中...' : '刷新' }}
+      </button>
       <button
         v-for="(_, index) in lyricses"
         :key="index"
@@ -190,7 +198,9 @@ const musicInfoWidthDifference = computed(() =>
 const currentMusic = ref<globalThis.CurrentMusic | null>(null)
 const isPlaying = ref(false)
 const lyricses = ref<string[]>([])
+const lyricsLoading = ref(false)
 const selectedLyricsIndex = ref(0)
+let lyricsRequestId = 0
 const lyrics = ref<{ time: number; content: string }[]>([])
 const { currentTime, start, stop, resume, clear, calibrate } = useMusicTime(500)
 const lyricsOffsetRef = useTemplateRef<HTMLDivElement>('lyricsOffsetRef')
@@ -350,10 +360,29 @@ const setCurrentLyricsAlpha = (event: Event): void => {
   persistColors()
 }
 const toggleLyricsSwitchOpen = (): void => {
-  if (!lyricses.value.length) return
+  if (!currentMusic.value) return
   offsetOpen.value = false
   colorOpen.value = false
   lyricsSwitchOpen.value = !lyricsSwitchOpen.value
+}
+const refreshLyrics = async (): Promise<void> => {
+  const music = currentMusic.value
+  if (!music) return
+  const requestId = ++lyricsRequestId
+  lyricsLoading.value = true
+  lyrics.value = [{ time: 0, content: '正在加载歌词...' }]
+  try {
+    const result = await window.electronAPI.fetchLyrics({ ...music })
+    if (requestId !== lyricsRequestId) return
+    lyricses.value = Array.isArray(result) ? result : []
+    if (!lyricses.value.length) {
+      lyrics.value = [{ time: 0, content: '抱歉，没有找到歌词' }]
+      return
+    }
+    selectedLyricsIndex.value = 0
+  } finally {
+    if (requestId === lyricsRequestId) lyricsLoading.value = false
+  }
 }
 const selectLyrics = (index: number): void => {
   selectedLyricsIndex.value = index
@@ -444,6 +473,8 @@ watch(
   async ([name, artist, album, appName], [oldName, oldArtist, oldAlbum, oldAppName]) => {
     if (name !== oldName || artist !== oldArtist || album !== oldAlbum || appName !== oldAppName) {
       if (!name && !artist) {
+        lyricsRequestId++
+        lyricsLoading.value = false
         clear()
         lyrics.value = []
         lyricses.value = []
@@ -458,14 +489,7 @@ watch(
         stop()
       }
 
-      lyrics.value = [{ time: 0, content: '正在加载歌词...' }]
-      lyricses.value = await window.electronAPI.fetchLyrics({ ...currentMusic.value! })
-      if (!lyricses.value.length) {
-        lyrics.value = [{ time: 0, content: '抱歉，没有找到歌词' }]
-        return
-      }
-      console.log(lyricses.value)
-      selectedLyricsIndex.value = 0
+      void refreshLyrics()
     }
   },
   { immediate: true }
@@ -647,6 +671,18 @@ onBeforeMount(() => {
     &.active {
       font-weight: 600;
     }
+  }
+
+  .lyrics-switch-refresh:not(:last-child) {
+    margin-bottom: 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 0;
+  }
+
+  .lyrics-switch-refresh:disabled {
+    cursor: default;
+    opacity: 0.45;
   }
 }
 
