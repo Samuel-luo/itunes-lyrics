@@ -38,7 +38,7 @@ function createWindow(): void {
     const glassId = liquidGlass.addView(mainWindow.getNativeWindowHandle(), {
       //   tintColor: '#ffffff00'
     })
-    liquidGlass.unstable_setVariant(glassId, 19)
+    liquidGlass.unstable_setVariant(glassId, 20)
 
     makeWindowControllable(mainWindow)
     listenMedia(mainWindow)
