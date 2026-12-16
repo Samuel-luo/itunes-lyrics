@@ -18,7 +18,7 @@
     "build:unpack": "npm run build && electron-builder --dir",
     "build:mac": "npm run build && electron-builder --mac",
     "build:linux": "npm run build && electron-builder --linux",
-    "changeset:gen": "pnpm dlx changeset-conventional-commits"
+    "changeset:gen": "changeset-conventional"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
@@ -31,6 +31,7 @@
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
+    "@samuelluo/changeset-conventional-commits-root": "^1.0.0",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@electron-toolkit/eslint-config-prettier": "3.0.0",
@@ -50,11 +51,5 @@
     "vue": "^3.5.25",
     "vue-eslint-parser": "^10.2.0",
     "vue-tsc": "^3.1.6"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "electron",
-      "esbuild"
-    ]
   }
 }
