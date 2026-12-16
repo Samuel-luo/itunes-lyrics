@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: check
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          new = json.load(open("package.json"))["version"]
+          before = os.environ["BEFORE"]
+          zero = "0000000000000000000000000000000000000000"
+          if before == zero:
+              changed = True
+          else:
+              old_raw = subprocess.check_output(["git", "show", f"{before}:package.json"], text=True)
+              old = json.loads(old_raw)["version"]
+              changed = new != old
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"version={new}\n")
+              f.write(f"changed={'true' if changed else 'false'}\n")
+          PY
+
+  build:
+    needs: version
+    if: needs.version.outputs.changed == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  publish:
+    needs: [version, build]
+    if: needs.version.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Add stable filename
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cp "dist/itunes-lyrics-${VERSION}.dmg" dist/itunes-lyrics.dmg
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="v${VERSION}"
+          assets=(
+            "dist/itunes-lyrics-${VERSION}.dmg"
+            dist/itunes-lyrics.dmg
+          )
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --target "${GITHUB_SHA}" \
+              --title "$tag" \
+              --generate-notes
+          fi
