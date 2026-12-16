@@ -1,0 +1,5 @@
+---
+itunes-lyrics: major
+---
+
+init
