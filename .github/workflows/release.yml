@@ -61,14 +61,18 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm build:mac
+      - run: pnpm build:mac -- --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
       - uses: actions/upload-artifact@v4
         with:
           name: mac
-          path: dist/*.dmg
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.zip.blockmap
+            dist/latest-mac.yml
           if-no-files-found: error
 
   publish:
@@ -93,10 +97,18 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           tag="v${VERSION}"
+          shopt -s nullglob
           assets=(
             "dist/itunes-lyrics-${VERSION}.dmg"
             dist/itunes-lyrics.dmg
+            dist/*.zip
+            dist/*.zip.blockmap
+            dist/latest-mac.yml
           )
+          if [[ ! -f dist/latest-mac.yml ]] || ! compgen -G "dist/*.zip" >/dev/null; then
+            echo "macOS update files are missing" >&2
+            exit 1
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${assets[@]}" --clobber
           else

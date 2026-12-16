@@ -1,6 +1,7 @@
 import { app, shell, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { autoUpdater } from 'electron-updater'
 import icon from '../../resources/icon.png?asset'
 import makeWindowControllable from './window-controls'
 import listenMedia from './media-listener.js'
@@ -74,6 +75,12 @@ app.whenReady().then(() => {
   })
 
   fetchLyricsHandler()
+
+  if (app.isPackaged) {
+    autoUpdater.checkForUpdatesAndNotify().catch((error: unknown) => {
+      console.error(error)
+    })
+  }
 
   createWindow()
 
