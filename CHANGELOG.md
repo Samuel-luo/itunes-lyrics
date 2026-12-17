@@ -1,5 +1,11 @@
 # itunes-lyrics
 
+## 1.0.5
+
+### Patch Changes
+
+- b877b27: fix gh workflow
+
 ## 1.0.4
 
 ### Patch Changes
