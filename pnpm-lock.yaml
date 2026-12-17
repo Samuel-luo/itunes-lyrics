@@ -49,8 +49,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0(@types/node@22.19.9)
       '@samuelluo/changeset-conventional-commits-root':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: 1.1.0
+        version: 1.1.0
       '@types/node':
         specifier: ^22.19.1
         version: 22.19.9
@@ -893,8 +893,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@samuelluo/changeset-conventional-commits-root@1.0.0':
-    resolution: {integrity: sha512-0m+w7WpJtddqc4PmyLUOHRzW0t3srUXDJtr96b/uTcqtPS0mJiq/Ori1hkhqv44JF+NrlRQM4GgiLvlRxc/mFQ==}
+  '@samuelluo/changeset-conventional-commits-root@1.1.0':
+    resolution: {integrity: sha512-Uyjg55zexediH5oOsik6+TRMxzgtoOHvj50EZpIXeNnIsDZFmKRVFsF7xHZFN1qjxiy+W9CI5vaaL7x1erIusA==}
     engines: {node: ^22.11 || ^24 || >=26}
     hasBin: true
 
@@ -3632,7 +3632,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.57.1':
     optional: true
 
-  '@samuelluo/changeset-conventional-commits-root@1.0.0':
+  '@samuelluo/changeset-conventional-commits-root@1.1.0':
     dependencies:
       '@changesets/read': 1.1.0
       '@changesets/write': 1.1.1

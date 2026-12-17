@@ -31,12 +31,12 @@
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
-    "@samuelluo/changeset-conventional-commits-root": "^1.0.0",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@electron-toolkit/eslint-config-prettier": "3.0.0",
     "@electron-toolkit/eslint-config-ts": "^3.1.0",
     "@electron-toolkit/tsconfig": "^2.0.0",
+    "@samuelluo/changeset-conventional-commits-root": "1.1.0",
     "@types/node": "^22.19.1",
     "@vitejs/plugin-vue": "^6.0.2",
     "electron": "^39.2.6",
