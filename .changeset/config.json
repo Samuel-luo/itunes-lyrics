@@ -4,7 +4,7 @@
   "access": "public",
   "format": "auto",
   "changelog": "@changesets/cli/changelog",
-  "commit": true,
+  "commit": ["@changesets/cli/commit", { "skipCI": false }],
   "ignore": [],
   "fixed": [],
   "linked": [],
