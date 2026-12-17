@@ -1,5 +1,11 @@
 # itunes-lyrics
 
+## 1.0.4
+
+### Patch Changes
+
+- 217a5db: update gh flow
+
 ## 1.0.3
 
 ### Patch Changes
