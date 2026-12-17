@@ -15,18 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.check.outputs.changed }}
-      version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - id: check
         env:
           BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess
+          import base64, json, os, subprocess
 
           new = json.load(open("package.json"))["version"]
           before = os.environ["BEFORE"]
@@ -34,12 +33,18 @@ jobs:
           if before == zero:
               changed = True
           else:
-              old_raw = subprocess.check_output(["git", "show", f"{before}:package.json"], text=True)
-              old = json.loads(old_raw)["version"]
+              raw = subprocess.check_output(
+                  [
+                      "gh", "api",
+                      f"repos/{os.environ['REPO']}/contents/package.json?ref={before}",
+                      "--jq", ".content",
+                  ],
+                  text=True,
+              )
+              old = json.loads(base64.b64decode(raw.strip()).decode())["version"]
               changed = new != old
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"version={new}\n")
               f.write(f"changed={'true' if changed else 'false'}\n")
           PY
 
@@ -80,21 +85,22 @@ jobs:
     if: needs.version.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
 
       - name: Add stable filename
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          cp "dist/itunes-lyrics-${VERSION}.dmg" dist/itunes-lyrics.dmg
+          version=$(node -p "require('./package.json').version")
+          cp "dist/itunes-lyrics-${version}.dmg" dist/itunes-lyrics.dmg
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.version.outputs.version }}
         run: |
           tag="v${VERSION}"
           shopt -s nullglob
@@ -110,10 +116,10 @@ jobs:
             exit 1
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "${assets[@]}" --clobber
-          else
-            gh release create "$tag" "${assets[@]}" \
-              --target "${GITHUB_SHA}" \
-              --title "$tag" \
-              --generate-notes
+            echo "Release ${tag} already exists" >&2
+            exit 1
           fi
+          gh release create "$tag" "${assets[@]}" \
+            --target "${GITHUB_SHA}" \
+            --title "$tag" \
+            --generate-notes

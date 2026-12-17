@@ -59,7 +59,7 @@ pnpm changeset version
 
 ## 自动发布
 
-`.github/workflows/release.yml` 在 `main` 上 `package.json` 变更时运行。只有 `version` 和上一次不同才继续。
+`.github/workflows/release.yml` 在 `main` 上 `package.json` 变更时运行。只有 `version` 和上一次 `main` 不同才打包。
 
 Actions 用 pnpm 12 在 macOS 上执行 `pnpm build:mac`，创建 Release `v${version}`。附件包括：
 
