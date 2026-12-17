@@ -1,5 +1,11 @@
 # itunes-lyrics
 
+## 1.0.3
+
+### Patch Changes
+
+- 7d5e8c7: update workflow
+
 ## 1.0.2
 
 ### Patch Changes
