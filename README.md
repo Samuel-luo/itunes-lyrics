@@ -1,3 +1,4 @@
+- [使用](#使用)
 - [总体](#总体)
 - [本地开发](#本地开发)
 - [记录变更](#记录变更)
@@ -16,6 +17,10 @@ flowchart TD
   E -->|否| G[不打包]
   F --> H[固定下载地址指向新的 dmg]
 ```
+
+## 使用
+
+下载 [最新版 dmg](https://github.com/Samuel-luo/itunes-lyrics/releases/latest/download/itunes-lyrics.dmg)，打开后启动里面的应用。
 
 ## 总体
 
@@ -81,4 +86,4 @@ https://github.com/Samuel-luo/itunes-lyrics/releases/latest/download/itunes-lyri
 
 ## 总结
 
-日常用 Conventional Commits 提交。发版时执行 `pnpm changeset:gen` 和 `pnpm changeset version`，再把升版本的提交推到 `main`。Actions 发布带版本号和固定文件名的 dmg，固定链接始终指向最新正式版。
+下载固定链接的 dmg 并打开应用即可使用。日常用 Conventional Commits 提交。发版时执行 `pnpm changeset:gen` 和 `pnpm changeset version`，再把升版本的提交推到 `main`。Actions 发布带版本号和固定文件名的 dmg，固定链接始终指向最新正式版。
