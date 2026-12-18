@@ -20,7 +20,15 @@ flowchart TD
 
 ## 使用
 
-下载 [最新版 dmg](https://github.com/Samuel-luo/itunes-lyrics/releases/latest/download/itunes-lyrics.dmg)，打开后启动里面的应用。
+下载 [最新版 dmg](https://github.com/Samuel-luo/itunes-lyrics/releases/latest/download/itunes-lyrics.dmg)，打开后把 `lyrics.app` 拖进「应用程序」。
+
+这个包是 ad-hoc 签名。浏览器下载会带上隔离标记，直接打开时系统会提示已损坏并要求移到废纸篓。先在终端去掉隔离：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/lyrics.app
+```
+
+然后再打开 `lyrics.app`。每次重新下载后都要再执行一次。
 
 ## 总体
 
@@ -86,4 +94,4 @@ https://github.com/Samuel-luo/itunes-lyrics/releases/latest/download/itunes-lyri
 
 ## 总结
 
-下载固定链接的 dmg 并打开应用即可使用。日常用 Conventional Commits 提交。发版时执行 `pnpm changeset:gen` 和 `pnpm changeset version`，再把升版本的提交推到 `main`。Actions 发布带版本号和固定文件名的 dmg，固定链接始终指向最新正式版。
+下载固定链接的 dmg，去掉隔离后再打开应用。日常用 Conventional Commits 提交。发版时执行 `pnpm changeset:gen` 和 `pnpm changeset version`，再把升版本的提交推到 `main`。Actions 发布带版本号和固定文件名的 dmg，固定链接始终指向最新正式版。
