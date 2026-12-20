@@ -5,6 +5,7 @@
 - [使用](#使用)
 - [更新](#更新)
 - [开发](#开发)
+- [贡献](#贡献)
 - [总结](#总结)
 
 ```mermaid
@@ -58,6 +59,10 @@ xattr -dr com.apple.quarantine /Applications/lyrics.app
 ## 开发
 
 见 [DEVELOPMENT.zh.md](DEVELOPMENT.zh.md)。
+
+## 贡献
+
+见 [CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)。提问和想法走 Discussions。缺陷和功能需求走 Issue。代码改动走 pull request。Issue 可选。
 
 ## 总结
 

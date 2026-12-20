@@ -5,6 +5,7 @@ English | [中文](README.zh.md)
 - [Usage](#usage)
 - [Updates](#updates)
 - [Development](#development)
+- [Contributing](#contributing)
 - [Summary](#summary)
 
 ```mermaid
@@ -58,6 +59,10 @@ An installed release checks GitHub Releases for a newer version on launch. After
 ## Development
 
 See [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Questions and ideas go to Discussions. Bugs and feature requests go to Issues. Code changes go to pull requests. An issue is optional.
 
 ## Summary
 
