@@ -19,7 +19,12 @@
     "build:mac": "npm run build && electron-builder --mac",
     "build:linux": "npm run build && electron-builder --linux",
     "changeset:gen": "changeset-conventional",
-    "ci:version": "changeset version"
+    "ci:version": "changeset version",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown",
+    "*.{js,mjs,cjs,ts,mts,cts,vue}": "eslint --cache"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
@@ -45,7 +50,9 @@
     "electron-vite": "^5.0.0",
     "eslint": "^9.39.1",
     "eslint-plugin-vue": "^10.6.2",
+    "husky": "^9.1.7",
     "less": "^4.5.1",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
     "vite": "^7.2.6",
