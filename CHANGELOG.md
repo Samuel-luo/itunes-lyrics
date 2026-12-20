@@ -1,5 +1,11 @@
 # itunes-lyrics
 
+## 1.1.0
+
+### Minor Changes
+
+- 2b68a68: feat: Update app icons and set macOS dock icon (42556da)
+
 ## 1.0.5
 
 ### Patch Changes
