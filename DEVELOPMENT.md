@@ -2,25 +2,24 @@ English | [中文](DEVELOPMENT.zh.md)
 
 - [Overview](#overview)
 - [Local development](#local-development)
-- [Record changes](#record-changes)
-- [Bump version](#bump-version)
-- [Auto release](#auto-release)
+- [Generate a changeset](#generate-a-changeset)
+- [Release](#release)
 - [Summary](#summary)
 
 ```mermaid
 flowchart TD
   A[Conventional Commits] --> B["pnpm changeset:gen"]
-  B --> C["pnpm changeset version"]
+  B --> C[Commit the markdown without a type prefix]
   C --> D[Push to main]
-  D --> E{version changed?}
-  E -->|Yes| F[Actions builds and creates a Release]
-  E -->|No| G[Skip packaging]
-  F --> H[Fixed download URL points to the new dmg]
+  D --> E[Actions opens a version PR]
+  E --> F[Merge the version PR]
+  F --> G[Actions builds macOS]
+  G --> H[Fixed download URL points to the new dmg]
 ```
 
 # Development
 
-Commit on `main` with [Conventional Commits](https://www.conventionalcommits.org/). To release, generate a changeset, bump the version, and push. When `package.json` `version` changes, GitHub Actions builds the macOS package and creates a Release.
+Commit with [Conventional Commits](https://www.conventionalcommits.org/), generate a changeset, and push it to `main`. GitHub Actions opens a version PR. After that PR is merged, Actions builds the macOS package and creates a Release.
 
 User install and usage: [README.md](README.md).
 
@@ -40,11 +39,7 @@ pnpm build:linux
 
 `pnpm build:mac` does not create a GitHub Release.
 
-## Record changes
-
-Commit messages use Conventional Commits. `feat` bumps minor. A `!` or `BREAKING CHANGE:` in the body bumps major. `fix`, `chore`, and similar types bump patch.
-
-On `main`, run:
+## Generate a changeset
 
 ```bash
 pnpm changeset:gen
@@ -52,19 +47,17 @@ pnpm changeset:gen
 
 This command uses [`@samuelluo/changeset-conventional-commits-root`](https://www.npmjs.com/package/@samuelluo/changeset-conventional-commits-root). It reads Conventional Commits since the last release and writes markdown files in `.changeset/`.
 
-## Bump version
+`feat` bumps minor. A `!` or `BREAKING CHANGE:` in the body bumps major. `fix`, `chore`, and similar types bump patch.
 
-```bash
-pnpm changeset version
-```
+Commit the generated `.changeset/*.md` with the code. Do not use a `feat:` or `fix:` prefix on this commit, or the next generation will write another file. Do not run `pnpm changeset version` on your machine.
 
-[Changesets](https://changesets.dev/) raises `package.json` `version`, writes `CHANGELOG.md`, and creates a commit. Push that commit to `main`.
+## Release
 
-## Auto release
+After a push to `main`, [`.github/workflows/release.yml`](.github/workflows/release.yml) handles the release. [Changesets](https://changesets.dev/) has `commit` set to `false`, so this workflow creates the version commit.
 
-`.github/workflows/release.yml` runs on `main` when `package.json` changes. It packages only when `version` differs from the previous `main`.
+When `main` still has unconsumed `.changeset/*.md` files, the workflow opens a PR titled `chore: version package`, updates `package.json` and `CHANGELOG.md`, and deletes those markdown files. If new markdown is pushed while the version PR is still open, the same PR recalculates the version from the old and new changesets.
 
-Actions uses pnpm 12 on macOS to run `pnpm build:mac`, then creates Release `v${version}`. Assets include:
+After that PR is merged, `package.json` `version` differs from the previous `main`. Actions uses pnpm 12 to run `pnpm build:mac` on macOS, then creates Release `v${version}`. Assets include:
 
 - `itunes-lyrics-${version}.dmg`
 - `itunes-lyrics.dmg`
@@ -72,6 +65,12 @@ Actions uses pnpm 12 on macOS to run `pnpm build:mac`, then creates Release `v${
 
 The current package is ad-hoc signed and not notarized. Auto-update can detect a new version. Installation is accepted by the system after Developer ID signing.
 
+The version PR uses the same GitHub App as the reference Changesets workflow. The repository needs:
+
+- Actions variable `CHANGESET_ROBOT_APP_CLIENT_ID`
+- Actions secret `CHANGESET_ROBOT_APP_PRIVATE_KEY`
+- Settings → Actions → General → Allow GitHub Actions to create and approve pull requests
+
 ## Summary
 
-Develop locally with `pnpm install` and `pnpm dev`. Commit with Conventional Commits. To release, run `pnpm changeset:gen` and `pnpm changeset version`, then push the version bump to `main`. Actions publishes both a versioned dmg and a fixed filename, so the fixed download URL always points to the latest release.
+Develop locally with `pnpm install` and `pnpm dev`. Commit with Conventional Commits, run `pnpm changeset:gen`, and push the markdown to `main`. Merge the version PR that Actions opens. Actions then publishes a versioned dmg, a fixed filename, and updater files, so the fixed download URL always points to the latest release.
