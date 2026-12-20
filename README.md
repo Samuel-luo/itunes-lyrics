@@ -11,7 +11,7 @@ English | [中文](README.zh.md)
 ```mermaid
 flowchart TD
   A[Download dmg] --> B[Drag lyrics.app to Applications]
-  B --> C[Remove quarantine]
+  B --> C[Allow the app in Privacy and Security]
   C --> D[Open lyrics.app]
   D --> E[Play a song]
   E --> F[Lyrics follow playback]
@@ -33,13 +33,7 @@ https://github.com/Samuel-luo/itunes-lyrics/releases/latest/download/itunes-lyri
 
 ## First launch
 
-This build is ad-hoc signed. A browser download adds a quarantine flag, so macOS may say the app is damaged and ask you to move it to the Trash. Remove the flag in Terminal first:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/lyrics.app
-```
-
-Then open `lyrics.app`. Repeat this after every new download.
+This build is ad-hoc signed and not notarized. After a browser download, the first launch is blocked. Open `lyrics.app` once, then go to **System Settings → Privacy & Security** and choose **Open Anyway**. Repeat this after every new download.
 
 ## Usage
 
@@ -66,4 +60,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Questions and ideas go to Discussions. B
 
 ## Summary
 
-Download the dmg from the fixed link, remove quarantine, and open the app. Play a song and the lyrics follow along. Use the toolbar to switch lyrics, adjust timing and colors, or pin the window. Installed releases check for updates on launch.
+Download the dmg from the fixed link, allow the app on first launch, and open it. Play a song and the lyrics follow along. Use the toolbar to switch lyrics, adjust timing and colors, or pin the window. Installed releases check for updates on launch.

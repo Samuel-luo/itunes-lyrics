@@ -11,7 +11,7 @@
 ```mermaid
 flowchart TD
   A[下载 dmg] --> B[把 lyrics.app 拖进应用程序]
-  B --> C[去掉隔离标记]
+  B --> C[在隐私与安全性中放行]
   C --> D[打开 lyrics.app]
   D --> E[播放歌曲]
   E --> F[歌词跟随播放]
@@ -33,13 +33,7 @@ https://github.com/Samuel-luo/itunes-lyrics/releases/latest/download/itunes-lyri
 
 ## 首次打开
 
-这个包是 ad-hoc 签名。浏览器下载会带上隔离标记，直接打开时系统会提示已损坏并要求移到废纸篓。先在终端去掉隔离：
-
-```bash
-xattr -dr com.apple.quarantine /Applications/lyrics.app
-```
-
-然后再打开 `lyrics.app`。每次重新下载后都要再执行一次。
+这个包是 ad-hoc 签名，没有公证。浏览器下载后第一次打开会被拦截。先打开一次 `lyrics.app`，再到 **系统设置 → 隐私与安全性** 选择 **仍要打开**。每次重新下载后都要再放行一次。
 
 ## 使用
 
@@ -66,4 +60,4 @@ xattr -dr com.apple.quarantine /Applications/lyrics.app
 
 ## 总结
 
-从固定链接下载 dmg，去掉隔离后打开应用。播放歌曲后歌词会跟着进度走。用工具栏可以切换歌词、调整时间和颜色，或固定窗口。已安装的正式包会在启动时检查更新。
+从固定链接下载 dmg，首次打开放行后启动应用。播放歌曲后歌词会跟着进度走。用工具栏可以切换歌词、调整时间和颜色，或固定窗口。已安装的正式包会在启动时检查更新。
