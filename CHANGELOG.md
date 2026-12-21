@@ -1,5 +1,11 @@
 # itunes-lyrics
 
+## 1.2.1
+
+### Patch Changes
+
+- 076056b: fix: Convert macOS extendInfo list to dictionary (eb1f01b)
+
 ## 1.2.0
 
 ### Minor Changes
