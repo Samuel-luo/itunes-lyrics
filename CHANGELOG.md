@@ -1,5 +1,11 @@
 # itunes-lyrics
 
+## 1.2.0
+
+### Minor Changes
+
+- 9d2248e: feat: Switch macOS updates to Sparkle and add delta support (1d123ed)
+
 ## 1.1.0
 
 ### Minor Changes
