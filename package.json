@@ -14,9 +14,9 @@
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
-    "postinstall": "electron-builder install-app-deps",
+    "postinstall": "electron-builder install-app-deps && node -e \"if(process.platform==='darwin')require('child_process').execSync('electron-sparkle-updater rebuild',{stdio:'inherit'})\"",
     "build:unpack": "npm run build && electron-builder --dir",
-    "build:mac": "npm run build && electron-builder --mac",
+    "build:mac": "electron-sparkle-updater rebuild && npm run build && electron-builder --mac",
     "build:linux": "npm run build && electron-builder --linux",
     "changeset:gen": "changeset-conventional",
     "ci:version": "changeset version",
@@ -34,7 +34,7 @@
     "axios": "^1.13.4",
     "chalk": "^4.1.2",
     "electron-liquid-glass": "^1.1.1",
-    "electron-updater": "^6.8.11"
+    "electron-sparkle-updater": "^0.5.3"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
