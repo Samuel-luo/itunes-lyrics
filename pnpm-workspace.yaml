@@ -1,6 +1,7 @@
 shamefullyHoist: true
 allowBuilds:
   electron: true
+  electron-sparkle-updater: false
   electron-winstaller: false
   esbuild: true
   less: true

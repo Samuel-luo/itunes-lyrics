@@ -119,15 +119,50 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Prepare Sparkle archive directory
+        id: app-version
+        run: |
+          shopt -s nullglob
+          zips=(dist/*-arm64-mac.zip)
+          if [[ ${#zips[@]} -ne 1 ]]; then
+            echo "expected exactly one macOS arm64 zip" >&2
+            exit 1
+          fi
+          mkdir -p dist/sparkle
+          cp "${zips[0]}" dist/sparkle/
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Sparkle appcast
+        uses: Innei/electron-sparkle-updater/action@v0.5.3
+        with:
+          tag: v${{ steps.app-version.outputs.version }}
+          archive-dir: dist/sparkle
+          ed-private-key: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+          github-token: ${{ github.token }}
+
+      - name: Collect Sparkle release files
+        run: |
+          cp dist/sparkle/appcast.xml dist/appcast.xml
+          shopt -s nullglob
+          deltas=(dist/sparkle/*.delta)
+          if [[ ${#deltas[@]} -gt 0 ]]; then
+            cp "${deltas[@]}" dist/
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: mac
           path: |
             dist/*.dmg
-            dist/*.zip
-            dist/*.zip.blockmap
-            dist/latest-mac.yml
+            dist/*-arm64-mac.zip
+            dist/appcast.xml
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-deltas
+          path: dist/*.delta
+          if-no-files-found: ignore
 
   publish:
     needs: [version, build]
@@ -157,10 +192,10 @@ jobs:
             "dist/itunes-lyrics-${VERSION}.dmg"
             dist/itunes-lyrics.dmg
             dist/*.zip
-            dist/*.zip.blockmap
-            dist/latest-mac.yml
+            dist/appcast.xml
+            dist/*.delta
           )
-          if [[ ! -f dist/latest-mac.yml ]] || ! compgen -G "dist/*.zip" >/dev/null; then
+          if [[ ! -f dist/appcast.xml ]] || ! compgen -G "dist/*.zip" >/dev/null; then
             echo "macOS update files are missing" >&2
             exit 1
           fi

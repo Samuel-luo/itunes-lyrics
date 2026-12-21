@@ -9,16 +9,28 @@ files:
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!**/node_modules/electron-sparkle-updater/native/vendor/**'
+  - '!**/node_modules/electron-sparkle-updater/native/sparkle-chain.tar.xz'
 asarUnpack:
   - resources/**
+  - '**/node_modules/electron-sparkle-updater/native/build/Release/*.node'
+afterPack: scripts/afterPack.cjs
 mac:
   identity: '-'
   entitlementsInherit: build/entitlements.mac.plist
+  extraFiles:
+    - from: node_modules/electron-sparkle-updater/native/vendor/Sparkle.framework
+      to: Frameworks/Sparkle.framework
   extendInfo:
     - NSCameraUsageDescription: Application requests access to the device's camera.
     - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+    - SUFeedURL: https://github.com/Samuel-luo/itunes-lyrics/releases/latest/download/appcast.xml
+    - SUPublicEDKey: YIfCOtbtic+SzV8UwH1Hp/0032EJCaHKuqUj6J2ou9o=
+    - SUEnableAutomaticChecks: true
+    - SUEnableInstallerLauncherService: false
+    - SUScheduledCheckInterval: 3600
   notarize: false
 dmg:
   artifactName: ${name}-${version}.${ext}
@@ -26,6 +38,7 @@ dmg:
   icon: build/icon.icns
   iconSize: 1024
   format: ULFO
+  writeUpdateInfo: false
   contents:
     - x: 180
       y: 150
