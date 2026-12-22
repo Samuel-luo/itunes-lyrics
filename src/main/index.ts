@@ -1,13 +1,13 @@
-import { app, shell, BrowserWindow, Notification } from 'electron'
-import { execFileSync } from 'child_process'
+import { app, shell, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
-import { loadSparkleBridgeForApp } from 'electron-sparkle-updater'
 import icon from '../../resources/icon.png?asset'
 import makeWindowControllable from './window-controls'
 import listenMedia from './media-listener.js'
 import fetchLyricsHandler from './lyrics-fetch'
 import liquidGlass from 'electron-liquid-glass'
+import { setupAppMenu } from './menu'
+import { registerUpdateIpc, setUpdateMainWindow, startUpdater } from './update'
 
 function createWindow(): void {
   // Create the browser window.
@@ -28,7 +28,7 @@ function createWindow(): void {
     }
   })
 
-  mainWindow.removeMenu()
+  setUpdateMainWindow(mainWindow)
   mainWindow.setAlwaysOnTop(true, 'floating')
 
   mainWindow.on('ready-to-show', () => {
@@ -61,60 +61,6 @@ function createWindow(): void {
   }
 }
 
-async function startSparkleUpdates(): Promise<void> {
-  const bridge = await loadSparkleBridgeForApp((message) => {
-    console.error(message)
-  })
-  if (!bridge) {
-    return
-  }
-
-  const plistPath = join(process.resourcesPath, '..', 'Info.plist')
-  const appcastUrl = execFileSync(
-    'plutil',
-    ['-extract', 'SUFeedURL', 'raw', '-o', '-', plistPath],
-    {
-      encoding: 'utf8'
-    }
-  ).trim()
-  const publicEdKey = execFileSync(
-    'plutil',
-    ['-extract', 'SUPublicEDKey', 'raw', '-o', '-', plistPath],
-    {
-      encoding: 'utf8'
-    }
-  ).trim()
-
-  if (!appcastUrl || !publicEdKey || publicEdKey === 'SPARKLE_ED_PUBLIC_KEY_PLACEHOLDER') {
-    console.error('Sparkle update feed is not configured')
-    return
-  }
-
-  bridge.setEventHandler((event) => {
-    if (event.type === 'error') {
-      console.error(event.message ?? event)
-      return
-    }
-    if (event.type === 'update-downloaded') {
-      bridge.installUpdateOnQuit()
-      if (Notification.isSupported()) {
-        new Notification({
-          title: app.getName(),
-          body: 'A new version is ready. It will be installed when you quit.'
-        }).show()
-      }
-    }
-  })
-
-  if (!bridge.init({ appcastUrl, publicEdKey })) {
-    console.error('Sparkle failed to initialize')
-    return
-  }
-
-  bridge.setAutomaticChecks(true)
-  bridge.checkForUpdates()
-}
-
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
@@ -134,12 +80,10 @@ app.whenReady().then(() => {
   })
 
   fetchLyricsHandler()
-
-  if (app.isPackaged) {
-    void startSparkleUpdates()
-  }
-
+  registerUpdateIpc()
+  setupAppMenu()
   createWindow()
+  void startUpdater()
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
