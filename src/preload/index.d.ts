@@ -1,4 +1,5 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
+import type { UpdateState } from '../shared/update'
 
 export interface IElectronAPI extends ElectronAPI {
   sendWindowControl: (action: string) => void
@@ -8,6 +9,10 @@ export interface IElectronAPI extends ElectronAPI {
   onItunesTimeCalibrate: (callback: (data: { elapsedTime: number }) => void) => void
   fetchLyrics: (music: CurrentMusic) => Promise<stirng[]>
   setIgnoreMouseEvents: (ignore: boolean) => void
+  getUpdateState: () => Promise<UpdateState>
+  confirmUpdate: () => Promise<void>
+  cancelUpdate: () => Promise<void>
+  onUpdateState: (callback: (state: UpdateState) => void) => () => void
 }
 
 declare global {
