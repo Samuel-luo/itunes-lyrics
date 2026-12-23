@@ -5,5 +5,7 @@ allowBuilds:
   electron-winstaller: false
   esbuild: true
   less: true
+patchedDependencies:
+  electron-sparkle-updater@0.5.3: patches/electron-sparkle-updater@0.5.3.patch
 minimumReleaseAgeExclude:
   - '@samuelluo/changeset-conventional-commits-root@1.0.0 || 1.1.0'
