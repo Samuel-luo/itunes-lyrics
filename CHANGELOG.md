@@ -1,5 +1,11 @@
 # itunes-lyrics
 
+## 1.4.0
+
+### Minor Changes
+
+- feat: Replace changesets action with manual version PR flow (b7881ff)
+
 ## 1.3.0
 
 ### Minor Changes
