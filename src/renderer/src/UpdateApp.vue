@@ -12,7 +12,7 @@ const state = ref<UpdateState>({
 })
 
 const showProgress = computed(() =>
-  ['available', 'downloading', 'extracting', 'downloaded', 'installing'].includes(state.value.phase)
+  ['downloading', 'extracting', 'downloaded', 'installing'].includes(state.value.phase)
 )
 const canConfirm = computed(() =>
   ['available', 'downloading', 'extracting', 'downloaded'].includes(state.value.phase)

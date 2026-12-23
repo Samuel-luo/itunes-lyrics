@@ -12,17 +12,15 @@ flowchart TD
   A[Conventional Commits 提交] --> B[打开 pull request]
   B --> C[PR CI alls-green]
   C --> D[合并到 main]
-  D --> E[Actions 生成 changeset PR]
-  E --> F[合并 changeset PR]
-  F --> G[Actions 开版本 PR]
-  G --> H[合并版本 PR]
-  H --> I[Actions 打 macOS 包]
-  I --> J[固定下载地址指向新的 dmg]
+  D --> E[Actions 开版本 PR]
+  E --> F[合并版本 PR]
+  F --> G[Actions 打 macOS 包]
+  G --> H[固定下载地址指向新的 dmg]
 ```
 
 # 开发
 
-用 [Conventional Commits](https://www.conventionalcommits.org/) 提交，通过 pull request 合并到 `main`。`main` 更新后，GitHub Actions 按上次发版 tag 生成 changeset PR。合并该 PR 后，Actions 再开版本 PR。合并版本 PR 后，Actions 打 macOS 包并创建 Release。
+用 [Conventional Commits](https://www.conventionalcommits.org/) 提交，通过 pull request 合并到 `main`。`main` 更新后，GitHub Actions 按上次发版 tag 开版本 PR。合并版本 PR 后，Actions 打 macOS 包并创建 Release。
 
 安装和使用见 [README.zh.md](README.zh.md)。
 
@@ -60,9 +58,7 @@ pnpm build:linux
 
 合并到 `main` 后，[`.github/workflows/release.yml`](.github/workflows/release.yml) 负责发版。[Changesets](https://changesets.dev/) 的 `commit` 为 `false`，版本提交由这个工作流完成。
 
-`main` 更新后，工作流用 [`@samuelluo/changeset-conventional-commits-root`](https://www.npmjs.com/package/@samuelluo/changeset-conventional-commits-root) 读取上次发版 tag 之后的 Conventional Commits，开一个标题为 `chore: generate changesets` 的 PR。之后 `main` 再有更新，同一个 PR 会按当前 `main` 重新生成。这个 PR 只包含 `.changeset/*.md`。
-
-合并 changeset PR 后，`main` 上还有未消费的 `.changeset/*.md`。工作流开一个标题为 `chore: version package` 的 PR，更新 `package.json` 和 `CHANGELOG.md`，并删掉这些 markdown。版本 PR 未合并时再合入新的 changeset，同一个 PR 会把新旧 changeset 合在一起重算版本。
+`main` 更新后，工作流用 [`@samuelluo/changeset-conventional-commits-root`](https://www.npmjs.com/package/@samuelluo/changeset-conventional-commits-root) 读取上次发版 tag 之后的 Conventional Commits，升高版本，并开一个标题为 `chore: version package` 的 PR。之后 `main` 再有更新，同一个 PR 会按当前 `main` 重新生成。这个 PR 更新 `package.json` 和 `CHANGELOG.md`。
 
 合并该 PR 后，`package.json` 的 `version` 和上一次 `main` 不同。Actions 用 pnpm 12 在 macOS 上执行 `pnpm build:mac`，然后创建 Release `v${version}`。附件包括：
 
@@ -72,7 +68,7 @@ pnpm build:linux
 
 当前包是 ad-hoc 签名，没有公证。自动更新可以检查到新版本，安装需要 Developer ID 签名后才能被系统接受。
 
-changeset PR 和版本 PR 使用和参考 Changesets 流程相同的 GitHub App。仓库需要配置：
+版本 PR 使用和参考 Changesets 流程相同的 GitHub App。仓库需要配置：
 
 - Actions 变量 `CHANGESET_ROBOT_APP_CLIENT_ID`
 - Actions 密钥 `CHANGESET_ROBOT_APP_PRIVATE_KEY`
@@ -80,4 +76,4 @@ changeset PR 和版本 PR 使用和参考 Changesets 流程相同的 GitHub App�
 
 ## 总结
 
-本地用 `pnpm install` 和 `pnpm dev` 开发。用 Conventional Commits 提交，通过 pull request 合并到 `main`。合并 Actions 打开的 changeset PR 和版本 PR 后，Actions 发布带版本号和固定文件名的 dmg 以及更新文件，固定链接始终指向最新正式版。
+本地用 `pnpm install` 和 `pnpm dev` 开发。用 Conventional Commits 提交，通过 pull request 合并到 `main`。合并 Actions 打开的版本 PR 后，Actions 发布带版本号和固定文件名的 dmg 以及更新文件，固定链接始终指向最新正式版。
