@@ -20,9 +20,6 @@ importers:
       '@spicysparks/lrc-api':
         specifier: ^1.8.0
         version: 1.8.0(debug@4.4.3(supports-color@7.2.0))
-      '@vueuse/core':
-        specifier: ^14.2.1
-        version: 14.2.1(vue@3.5.27(typescript@5.9.3))
       axios:
         specifier: ^1.13.4
         version: 1.13.4(debug@4.4.3(supports-color@7.2.0))
@@ -60,6 +57,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.0.2
         version: 6.0.4(vite@7.3.1(@types/node@22.19.9)(jiti@2.7.0)(less@4.5.1)(yaml@2.9.1))(vue@3.5.27(typescript@5.9.3))
+      '@vueuse/core':
+        specifier: ^14.2.1
+        version: 14.2.1(vue@3.5.27(typescript@5.9.3))
       electron:
         specifier: ^39.2.6
         version: 39.5.1(supports-color@7.2.0)
