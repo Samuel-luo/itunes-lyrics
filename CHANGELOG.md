@@ -1,5 +1,11 @@
 # itunes-lyrics
 
+## 1.4.1
+
+### Patch Changes
+
+- perf: Move @vueuse/core to devDeps and slim electron build (98049de)
+
 ## 1.4.0
 
 ### Minor Changes
